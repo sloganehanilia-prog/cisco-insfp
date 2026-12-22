@@ -1,0 +1,11 @@
+{
+  "name": "netlab-ios-academy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-vercel.mjs",
+    "build:sites": "node scripts/build.mjs",
+    "test:learning": "node tests/learning-data.test.cjs",
+    "test:grid": "node tests/grid-geometry.test.cjs"
+  }
+}

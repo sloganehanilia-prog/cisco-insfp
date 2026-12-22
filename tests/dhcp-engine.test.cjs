@@ -1,0 +1,20 @@
+const fs=require('fs'),vm=require('vm');
+const code=['engine','pro-engine','dhcp-engine'].map(n=>fs.readFileSync('web/'+n+'.js','utf8')).join('\n')+String.raw`
+const assert=(x,m)=>{if(!x)throw new Error(m)};
+const s=initial('dhcp'),r=device(s,'r1'),a=device(s,'p1'),b=device(s,'p2');
+const cli=(d,cmds)=>cmds.split(';').forEach(c=>{let r=execCmd(s,d,c);assert(!r.error,c+' '+r.text)});
+assert(execCmd(s,a,'ipconfig /renew').error,'No pool must fail');
+cli(r,'enable;conf t;interface gi0/0;ip address 192.168.10.1 255.255.255.0;no shutdown;exit;ip dhcp excluded-address 192.168.10.1 192.168.10.20;ip dhcp pool LAN10;network 192.168.10.0 255.255.255.0;default-router 192.168.10.1;dns-server 192.168.10.53;lease 2;end;write memory');
+cli(a,'ipconfig /renew');cli(b,'ipconfig /renew');
+assert(a.interfaces.eth0.ip==='192.168.10.21'&&b.interfaces.eth0.ip==='192.168.10.22','Distinct DHCP leases with exclusions');
+assert(a.gateway==='192.168.10.1'&&a.dhcpLease.dns==='192.168.10.53','Gateway and DNS transmitted');
+assert(tracePing(s,a,b.interfaces.eth0.ip).ok,'Ping DHCP clients');
+assert(execCmd(s,r,'show ip dhcp binding').text.includes('192.168.10.22'),'Binding output');
+assert(r.saved.includes('ip dhcp pool LAN10'),'Save configuration includes DHCP');
+cli(b,'ipconfig /release');assert(!b.interfaces.eth0.ip&&!b.dhcpLease,'Lease released');
+cli(b,'ipconfig /renew');assert(b.interfaces.eth0.ip==='192.168.10.22','Release and renew');
+s.links=s.links.filter(l=>l.a!=='p2'&&l.b!=='p2');assert(execCmd(s,b,'ipconfig /renew').error,'Disconnected client fails');
+cli(r,'conf t');assert(execCmd(s,r,'ip dhcp pool __proto__').error,'Reserved pool rejected');
+console.log('PASS: DHCP pool, exclusions, lease assignment, gateway/DNS, DHCP ping, save config, renew/release, disconnected client');
+`;
+vm.runInNewContext(code,{console});

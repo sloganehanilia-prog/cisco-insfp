@@ -1,0 +1,127 @@
+/* Signature circuit : la lumière pulse, mais le texte et la mise en page restent stables. */
+.signature.signature-tech {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 11px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #294c5d;
+  border-radius: 7px;
+  background:
+    linear-gradient(135deg, #122b3b 0%, #0b1e2c 45%, #0b2431 100%);
+  font: 600 12px/1.25 var(--mono);
+  letter-spacing: .1px;
+  color: #b4d5dc;
+  text-shadow: none;
+  white-space: nowrap;
+  animation: none;
+}
+.side-bottom .signature-tech {
+  margin-top: 9px;
+  padding-inline: 8px;
+}
+.signature-tech::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: .14;
+  background:
+    radial-gradient(ellipse 65% 125% at 26% 50%, #2cc9df38, transparent 70%),
+    linear-gradient(90deg, #49daed08, #49daed2b 50%, #49daed08);
+  box-shadow: inset 0 0 12px #4be2ef33;
+  animation: signature-power 6s ease-in-out infinite;
+}
+/* Segments de piste imprimée aux deux angles du module. */
+.signature-tech::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(#43d3e0 0 0) left top / 16px 1px no-repeat,
+    linear-gradient(#43d3e0 0 0) left top / 1px 9px no-repeat,
+    linear-gradient(#43d3e0 0 0) right bottom / 16px 1px no-repeat,
+    linear-gradient(#43d3e0 0 0) right bottom / 1px 9px no-repeat;
+  opacity: .3;
+  animation: signature-power 6s ease-in-out infinite;
+}
+.signature-tech .signature-chip {
+  position: relative;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  display: grid;
+  place-items: center;
+  color: #4de4eb;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 3px, #5299ab 3px 4px, transparent 4px 6px) center top / 19px 3px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 3px, #5299ab 3px 4px, transparent 4px 6px) center bottom / 19px 3px no-repeat,
+    repeating-linear-gradient(0deg, transparent 0 3px, #5299ab 3px 4px, transparent 4px 6px) left center / 3px 19px no-repeat,
+    repeating-linear-gradient(0deg, transparent 0 3px, #5299ab 3px 4px, transparent 4px 6px) right center / 3px 19px no-repeat;
+}
+.signature-tech .signature-chip i {
+  width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #4b9aac;
+  border-radius: 3px;
+  background: #0b2433;
+}
+.signature-tech .signature-chip i::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1px solid #5fddea;
+  border-radius: 1px;
+  background: #2d717b;
+  animation: signature-led 6s ease-in-out infinite;
+}
+.signature-tech .signature-wordmark {
+  color: #c5eaee;
+  animation: signature-letterlight 6s ease-in-out infinite;
+}
+.signature-tech .signature-by {
+  color: #90adbb;
+  font-weight: 400;
+}
+.signature-tech .signature-wordmark strong {
+  font-weight: 600;
+  letter-spacing: .15px;
+}
+footer .signature-tech { padding: 7px 10px; }
+@keyframes signature-power {
+  0%, 100% { opacity: .12; }
+  35%, 58% { opacity: .95; }
+}
+@keyframes signature-led {
+  0%, 100% { background: #234552; box-shadow: 0 0 0 #56e6f000; }
+  35%, 58% { background: #8cf4ed; box-shadow: 0 0 8px #48e1ea9c; }
+}
+@keyframes signature-letterlight {
+  0%, 100% { color: #b0c8ce; text-shadow: 0 0 0 transparent; }
+  35%, 58% { color: #d7fbff; text-shadow: 0 0 7px #4ddeee80; }
+}
+@media (max-width: 450px) {
+  .signature.signature-tech { padding: 6px 8px; gap: 7px; font-size: 11px; }
+  .signature-tech .signature-chip { width: 23px; height: 23px; flex-basis: 23px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signature-tech::before,
+  .signature-tech::after,
+  .signature-tech .signature-chip i::before,
+  .signature-tech .signature-wordmark { animation: none !important; }
+  .signature-tech::before,
+  .signature-tech::after { opacity: .55; }
+  .signature-tech .signature-chip i::before { background: #8cf4ed; }
+}

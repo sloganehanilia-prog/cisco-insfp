@@ -1,0 +1,32 @@
+const fs=require('fs'),vm=require('vm');
+const code=['catalog','engine','pro-engine','dhcp-engine','cli-engine','service-engine','wan-engine','audit-engine'].map(n=>fs.readFileSync('web/'+n+'.js','utf8')).join('\n')+String.raw`
+const expect=(v,m)=>{if(!v)throw Error(m)};
+let s=initial('vlan');migrateLab(s);
+let d=device(s,'s1');
+function run(c){let r=execCmd(s,d,c);expect(!r.error,c+': '+r.text);return r.text}
+run('en');expect(d.mode==='priv','en');
+run('conf t');expect(d.mode==='global','conf t');
+run('host SW-LAB');expect(d.name==='SW-LAB','hostname');
+run('vl 10');run('name ETUDIANTS');run('ex');
+run('int range fa0/1 - 2');expect(d.mode==='range'&&d.rangePorts.length===2,'range');
+run('sw mo acc');run('sw acc vl 10');
+expect(d.interfaces['fa0/1'].vlan===10&&d.interfaces['fa0/2'].vlan===10,'bulk VLAN');
+run('shut');expect(!d.interfaces['fa0/1'].up&&!d.interfaces['fa0/2'].up,'range shutdown');
+run('no shut');expect(d.interfaces['fa0/1'].up&&d.interfaces['fa0/2'].up,'range no shutdown');
+expect(run('do sh vlan br').includes('ETUDIANTS'),'do show');
+run('end');expect(d.mode==='priv','end');
+expect(run('sh run').includes('SW-LAB'),'show run');
+expect(run('sh vlan id 10').includes('ETUDIANTS'),'show vlan id');
+expect(run('sh int desc').includes('fa0/1'),'interfaces description');
+expect(run('sh run int fa0/1').includes('switchport access vlan 10'),'per-port config');
+expect(run('sh ?').includes('show running-config'),'partial help');
+expect(cliCompleteToken(d,'conf')==='configure ','partial completion');
+run('wr');expect(d.saved.includes('SW-LAB'),'wr');
+run('dis');expect(d.mode==='user','dis');
+expect(execCmd(s,device(s,'p1'),'en').error,'PC help');
+expect(tracePing(s,device(s,'p1'),'192.168.10.11').ok,'ping');
+let r=initial('dhcp');let router=device(r,'r1');d=router;s=r;run('en');run('conf t');run('int gi0/0');run('ip add 192.168.10.1 255.255.255.0');run('no shut');run('exit');run('ip dhcp pool LAN10');run('net 192.168.10.0 255.255.255.0');run('default-router 192.168.10.1');run('end');expect(run('sh ip dhcp pool').includes('LAN10'),'DHCP shortcut');
+expect(COMMANDS.every(c=>typeof c.shortcut==='string'&&c.shortcut.length),'every catalog command has a shortcut');
+console.log('PASS: en/conf t, global/privileged modes, shortened IOS verbs, range configuration, do sh, wr, DHCP pool, PC guidance, ICMP, aliases on all '+COMMANDS.length+' reference commands');
+`;
+vm.runInNewContext(code,{console});

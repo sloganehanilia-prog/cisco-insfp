@@ -1,0 +1,22 @@
+.academy-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px;margin-bottom:10px}
+.academy-toolbar>div:first-child{display:grid;gap:4px}
+.academy-toolbar small,.academy-card p,.academy-home p,.academy-overview span,.academy-result small{color:var(--muted);line-height:1.5}
+.academy-actions{display:flex;gap:6px;flex-wrap:wrap}
+.academy-actions .btn{font-size:13px;min-height:34px}
+.academy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin:15px 0}
+.academy-card{padding:17px;display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.academy-card h3,.academy-card p{margin:0}.academy-card p{flex:1;font-size:14px}
+.academy-overview{display:grid;grid-template-columns:repeat(3,1fr);padding:17px;margin:12px 0;gap:12px}
+.academy-overview>div{display:grid;gap:4px}.academy-overview strong{color:var(--cyan);font-size:25px}.academy-overview span{font-size:13px}
+.academy-home{margin-top:18px;padding:18px;display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap}
+.academy-home h2,.academy-home p{margin:0}.academy-home p{margin-top:7px}
+.academy-grade{padding:14px;border:1px solid var(--border);border-radius:10px;display:grid;gap:5px;background:color-mix(in srgb,var(--cyan) 7%,var(--panel));margin-bottom:12px}
+.academy-grade strong{font-size:27px;color:var(--cyan)}
+.academy-result{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:11px 8px;border-bottom:1px solid var(--border);align-items:start}
+.academy-result div{display:grid;gap:5px}.academy-result small{font-size:13px}.academy-fault{border:1px solid #fb7185;border-radius:8px}
+.academy-config{display:grid;gap:13px}.academy-config h4{margin:8px 0 0}.academy-config .academy-check{display:flex;align-items:center;gap:8px}.academy-check input{width:auto}
+.academy-protocols details, #projectDialog details{border:1px solid var(--border);border-radius:8px;margin:8px 0;padding:10px}.academy-protocols pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+#cloudState{font-size:13px;margin:12px 0;color:var(--cyan)}
+.academy-hardware{background:var(--panel);border:1px solid var(--cyan);border-radius:8px;color:var(--cyan);font-size:22px;display:grid;place-items:center;line-height:1}
+.academy-hardware small{font-size:10px;padding:3px}
+@media(max-width:600px){.academy-overview{grid-template-columns:repeat(2,1fr)}.academy-actions{width:100%}.academy-actions .btn{flex:1 1 auto}.academy-toolbar{padding:10px}.academy-grid{grid-template-columns:1fr}}
