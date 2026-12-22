@@ -1,7 +1,7 @@
 # NetLab IOS — By BAKOURI Lamine
-## Édition portable Vercel — version 15
+## Édition portable Vercel — version 16
 
-Cette archive contient les sources du site NetLab de la version publiée le 22 décembre 2026, ainsi qu’un adaptateur d’hébergement statique et une configuration Vercel.
+Cette archive contient les sources du site NetLab de la version publiée le 23 décembre 2026, ainsi qu’un adaptateur d’hébergement statique et une configuration Vercel.
 
 ### Déploiement
 1. Décompressez le ZIP. Le dossier qui contient `package.json` et `vercel.json` est la racine du projet.
@@ -13,7 +13,7 @@ Cette archive contient les sources du site NetLab de la version publiée le 22 d
 Le build s’exécute avec Node.js : `npm run build`. Il génère le dossier `dist` contenant la version statique prête à héberger. Les tests pédagogiques et de géométrie s’exécutent respectivement avec `npm run test:learning` et `npm run test:grid`.
 
 ### Composition
-- `web/` : code frontend de la version 15, cours, référentiel et laboratoire virtuel.
+- `web/` : code frontend de la version 16, cours, référentiel et laboratoire virtuel.
 - `scripts/build-vercel.mjs` : construction statique destinée à Vercel.
 - `scripts/vercel-local.js` : remplace uniquement l’accès à la sauvegarde cloud par un rappel des options locales.
 - `worker/` et `scripts/build.mjs` : anciennes sources d’hébergement Sites, conservées à titre d’archive ; elles ne sont pas exécutées par Vercel.
@@ -25,3 +25,5 @@ Le stockage cloud de la version ChatGPT utilise un service d’identité et une 
 La configuration d’identité du site d’origine n’est pas incluse : `.openai/hosting.example.json` est un exemple anonymisé. La confidentialité du nouveau site dépend des réglages de votre projet Vercel. Ce ZIP ne publie rien sur votre compte.
 
 Le simulateur est un outil pédagogique virtuel et simplifié, pas une émulation exhaustive de Cisco IOS ni une intervention sur des équipements réels.
+
+La version 16 ajoute les favicons SVG, ICO, PNG et l’icône Apple.

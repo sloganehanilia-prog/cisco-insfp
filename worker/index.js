@@ -31,6 +31,7 @@ export default {async fetch(request,env){let url=new URL(request.url);try{
  if(!['GET','HEAD'].includes(request.method))return reply({error:'Méthode non autorisée.'},405);
  const path=url.pathname==='/'?'/index.html':url.pathname,asset=Object.hasOwn(SITE_ASSETS,path)?SITE_ASSETS[path]:null;
  if(!asset)return new Response('Page introuvable.',{status:404,headers:siteHeaders});
- return new Response(request.method==='HEAD'?null:asset.body,{headers:{...siteHeaders,'Content-Type':asset.type}});
+ const body=request.method==='HEAD'?null:asset.binary?Uint8Array.from(atob(asset.body),c=>c.charCodeAt(0)):asset.body;
+ return new Response(body,{headers:{...siteHeaders,'Content-Type':asset.type}});
  }catch(e){console.error('NetLab request failed',e?.name||'Error');return reply({error:'Erreur de service. Réessayez ou utilisez les sauvegardes locales.'},500);}
 }};

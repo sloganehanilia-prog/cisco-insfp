@@ -2,7 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 const root=process.cwd(), web=path.join(root,'web');
 const assets={};
-for(const f of fs.readdirSync(web)){let ext=path.extname(f),type=({'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8'})[ext];if(type)assets['/'+f]={type,body:fs.readFileSync(path.join(web,f),'utf8')};}
+for(const f of fs.readdirSync(web)){
+ const ext=path.extname(f),type=({'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml; charset=utf-8','.png':'image/png','.ico':'image/x-icon'})[ext];
+ if(!type)continue;
+ const binary=ext==='.png'||ext==='.ico';
+ assets['/'+f]={type,body:fs.readFileSync(path.join(web,f),binary?'base64':'utf8'),...(binary?{binary:true}:{})};
+}
 if(!assets['/index.html'])throw Error('index.html missing');
 const engines=['catalog','engine','pro-engine','dhcp-engine','cli-engine','service-engine','wan-engine','audit-engine','autocable-engine','academy-engine','access-engine'].map(n=>fs.readFileSync(path.join(web,n+'.js'),'utf8')).join('\n');
 fs.mkdirSync('dist/server',{recursive:true});fs.mkdirSync('dist/.openai',{recursive:true});
