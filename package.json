@@ -7,6 +7,7 @@
     "build:sites": "node scripts/build.mjs",
     "test:learning": "node tests/learning-data.test.cjs",
     "test:grid": "node tests/grid-geometry.test.cjs",
-    "test:diagram": "node tests/diagram-ui.test.cjs"
+    "test:diagram": "node tests/diagram-ui.test.cjs",
+    "test:peripherals": "node tests/peripheral-demo.test.cjs"
   }
 }

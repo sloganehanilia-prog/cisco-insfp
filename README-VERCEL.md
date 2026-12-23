@@ -1,14 +1,15 @@
 # NetLab IOS — By BAKOURI Lamine
-## Édition portable Vercel — version 17
+## Édition portable Vercel — version 18
 
 Cette archive contient les sources du site NetLab de la version de travail mise à jour le 23 décembre 2026, ainsi qu’un adaptateur d’hébergement statique et une configuration Vercel.
 
-### Nouveautés v17 — organisation du laboratoire
-- Le profil modem/ONT est présenté comme un terminal en mode pont : fiche physique adaptée, absence de champ IPv4 terminal et exclusion des listes de sélection de ping. Le moteur de simulation n’a pas été modifié.
-- La rubrique Matériel → Périphériques contient huit objets graphiques (imprimantes, scanner, NAS, téléphone IP, caméra IP, portable, tablette). Un symbole de modem-routeur distinct se trouve dans Modems / ONT. Ces objets ne participent pas au calcul des échanges réseau ; ils peuvent être nommés, déplacés, supprimés et associés à un équipement par un trait en pointillés de présentation.
-- Sélectionnez un équipement puis utilisez la fiche Étiquette de schéma pour ajouter, modifier ou retirer un texte. Ce texte suit sa position.
-- Le bouton + Zone colorée ajoute une zone de présentation avec titre modifiable. Déplacez-la par son titre et redimensionnez-la par son coin ; modifiez aussi la couleur, l’opacité et les dimensions dans l’inspecteur. Déplacer une zone ne déplace pas les appareils qu’elle encadre.
-- Les objets, zones et étiquettes sont conservés dans les projets locaux, les exports JSON et l’historique d’annulation. Les anciens projets s’ouvrent avec un schéma d’annotations vide.
+### Nouveautés v18 — atelier des périphériques
+- Les neuf profils de la V17 disposent désormais de liaisons de démonstration Ethernet et/ou Wi-Fi, selon le profil pédagogique. Sélectionnez le périphérique, puis Liaisons de démonstration dans l’inspecteur. Choisissez un autre élément de la topologie et le support proposé.
+- Une liaison de démonstration peut être activée, suspendue ou retirée. Les lignes Ethernet sont pleines, les lignes Wi-Fi en pointillés. La mention « démo » sur chaque liaison la distingue du moteur réseau.
+- Chaque périphérique possède une activité témoin locale : impression, numérisation, affichage de fichier ou d’image, appel ou message fictif. Une animation de présentation s’affiche pour un essai avec une liaison démo activée.
+- Les neuf profils sont des modèles éducatifs génériques. Les activités sont synthétiques ; aucune imprimante, caméra, connexion Wi-Fi réelle, adresse IP, livraison de paquets, ni protocole réseau n'est interrogé ou simulé par ce panneau. Les liaisons démo ne participent pas aux calculs du moteur IOS existant, qui reste inchangé.
+- Les annotations, zones et liaisons démo sont conservées dans les projets locaux et les exports JSON ; les anciennes associations graphiques sont préservées. L’interface Bridge/ONT de la V17 est conservée.
+- Les contrôles automatisés de données de l’atelier, de géométrie et de cours ont réussi. Le navigateur de test local n’était pas disponible ; le parcours utilisateur interactif n’a donc pas été vérifié en navigateur.
 
 ### Déploiement
 1. Décompressez le ZIP. Le dossier qui contient `package.json` et `vercel.json` est la racine du projet.
@@ -17,10 +18,10 @@ Cette archive contient les sources du site NetLab de la version de travail mise 
 4. Lancez le déploiement depuis Vercel.
 
 ### Vérification locale
-Le build s’exécute avec Node.js : `npm run build`. Il génère le dossier `dist` contenant la version statique prête à héberger. Les tests pédagogiques et de géométrie s’exécutent respectivement avec `npm run test:learning` et `npm run test:grid`. Le test des annotations et objets graphiques s’exécute avec `npm run test:diagram`. Le contrôle interactif dans Chromium n’a pas pu être réalisé dans cet environnement.
+Le build s’exécute avec Node.js : `npm run build`. Il génère le dossier `dist` contenant la version statique prête à héberger. Les tests pédagogiques et de géométrie s’exécutent respectivement avec `npm run test:learning` et `npm run test:grid`. Le test des annotations et objets graphiques s’exécute avec `npm run test:diagram`. Celui de l’atelier de périphériques avec `npm run test:peripherals`. Le contrôle interactif dans Chromium n’a pas pu être réalisé dans cet environnement.
 
 ### Composition
-- `web/` : code frontend de la version 17, cours, référentiel et laboratoire virtuel.
+- `web/` : code frontend de la version 18, cours, référentiel et laboratoire virtuel.
 - `scripts/build-vercel.mjs` : construction statique destinée à Vercel.
 - `scripts/vercel-local.js` : remplace uniquement l’accès à la sauvegarde cloud par un rappel des options locales.
 - `worker/` et `scripts/build.mjs` : anciennes sources d’hébergement Sites, conservées à titre d’archive ; elles ne sont pas exécutées par Vercel.
@@ -33,4 +34,4 @@ La configuration d’identité du site d’origine n’est pas incluse : `.opena
 
 Le simulateur est un outil pédagogique virtuel et simplifié, pas une émulation exhaustive de Cisco IOS ni une intervention sur des équipements réels.
 
-La version 17 ajoute les favicons SVG, ICO, PNG et l’icône Apple.
+La version 18 ajoute les favicons SVG, ICO, PNG et l’icône Apple.
