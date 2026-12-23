@@ -28,7 +28,7 @@ function wanResult(s,from,ip,protocol='ICMP',record=false){
  if(isPrivateWanIP(fw.sourceIP)){
   for(let i=logical.length-2;i>=0;i--){
    let d=device(s,logical[i]);if(!d||d.type==='pc'||!d.routing||isWanCloud(d))continue;let enter=fsteps.find(h=>h.to===d.id),leave=fsteps.find(h=>h.from===d.id),n=d.nat;
-   if(!enter||!leave||!n?.overload||n.outside!==leave.fromPort||n.roles?.[enter.toPort]!=='inside'||n.roles?.[leave.fromPort]!=='outside'||!natRuleMatch(n,fw.sourceIP))continue;
+   if(!enter||!leave||!n?.overload||n.outside!==leave.fromPort||n.roles?.[d.model==='dsl-router'&&getPort(d,enter.toPort)?.mode==='access'?'vlan1':enter.toPort]!=='inside'||n.roles?.[leave.fromPort]!=='outside'||!natRuleMatch(n,fw.sourceIP))continue;
    let p=getPort(d,leave.fromPort);if(!p?.up||!valIP(p.ip)||isPrivateWanIP(p.ip))continue;translated=p.ip;edge=d;
    let old=(n.table||[]).find(x=>x.protocol===protocol&&x.insideLocal===fw.sourceIP&&x.outsideGlobal===ip),occupied=new Set((n.table||[]).map(x=>x.globalPort));let globalPort=old?.globalPort||40000;while(!old?.globalPort&&occupied.has(globalPort))globalPort++;
    entry={protocol,insideLocal:fw.sourceIP,insideGlobal:translated,outsideGlobal:ip,localPort:old?.localPort||50000+(ipNum(fw.sourceIP)%1000),globalPort,outsidePort:protocol==='DNS'?53:protocol==='HTTPS'?443:protocol==='HTTP'?80:null};break;
@@ -47,8 +47,12 @@ function wanResult(s,from,ip,protocol='ICMP',record=false){
  }
  return finish(true,[...fsteps,...bsteps],null,{cloud:end.name});
 }
+function usesProviderPath(s,ip){
+ const owners=wanConfiguredBase(s,ip);
+ return owners.length?owners.length===1&&isWanCloud(owners[0].d):isWanIP(ip);
+}
 const wanPingBase=tracePing;
-tracePing=function(s,from,ip){return from&&isWanIP(ip)&&!wanConfiguredBase(s,ip).length?wanResult(s,from,ip,'ICMP',false):wanPingBase(s,from,ip)};
+tracePing=function(s,from,ip){return from&&usesProviderPath(s,ip)?wanResult(s,from,ip,'ICMP',false):wanPingBase(s,from,ip)};
 const wanDnsBase=resolveLabDNS;
 resolveLabDNS=function(s,d,name,explicit=''){let dns=explicit||dnsAddress(d);if(dns!==WAN_DNS||wanConfiguredBase(s,dns).length)return wanDnsBase(s,d,name,explicit);delete d.lastDns;let site=wanSiteByHost(name),t=wanResult(s,d,dns,'DNS',true),events=[{name:'Requête DNS',detail:d.name+' → DNS virtuel '+WAN_DNS+' : '+name}];
  let steps=t.steps.map(h=>({...h,packet:'DNS · '+(h.phase==='reply'?'réponse':'requête')}));
@@ -97,7 +101,7 @@ function natCommand(s,d,raw){
 }
 for(let [m,c] of [['int','ip nat inside'],['int','ip nat outside'],['int','no ip nat inside'],['int','no ip nat outside'],['global','access-list 1 permit @ @'],['global','no access-list 1'],['global','ip nat inside source list 1 interface @ overload'],['global','no ip nat inside source list 1 interface @ overload'],['priv','show ip nat translations'],['priv','show ip nat statistics'],['priv','clear ip nat translation *']])cliPattern(m,c);
 const wanExecBase=execCmd;
-execCmd=function(s,d,raw){let expanded=d.type==='pc'?raw:cliExpand(raw,d.mode).value||raw;let r=natCommand(s,d,expanded);if(r)return r;let output=wanExecBase(s,d,raw);let m=expanded.trim().match(/^ping\s+(\S+)$/i),ip=output.resolvedIP||m?.[1];if(m&&isWanIP(ip)&&!wanConfiguredBase(s,ip).length&&!output.error){let t=wanResult(s,d,ip,'ICMP',true);output.text=(output.resolvedIP?'Résolution : '+m[1]+' → '+ip+'\n':'')+t.message+(t.nat?'\nNAT/PAT : '+t.nat.insideLocal+' → '+t.nat.insideGlobal:'');}return output};
+execCmd=function(s,d,raw){let expanded=d.type==='pc'?raw:cliExpand(raw,d.mode).value||raw;let r=natCommand(s,d,expanded);if(r)return r;let output=wanExecBase(s,d,raw);let m=expanded.trim().match(/^ping\s+(\S+)$/i),ip=output.resolvedIP||m?.[1];if(m&&usesProviderPath(s,ip)&&!output.error){let t=wanResult(s,d,ip,'ICMP',true);output.text=(output.resolvedIP?'Résolution : '+m[1]+' → '+ip+'\n':'')+t.message+(t.nat?'\nNAT/PAT : '+t.nat.insideLocal+' → '+t.nat.insideGlobal:'');}return output};
 const wanInitialBase=initial;
 initial=function(scenario='vlan'){if(scenario!=='internet')return wanInitialBase(scenario);let s=wanInitialBase('free');s.scenario='internet';migrateLab(s);let r=device(s,'r1');r.x=51;r.y=26;device(s,'s1').y=52;for(let [id,ip] of [['p1','192.168.10.10'],['p2','192.168.10.11']]){let d=device(s,id);Object.assign(d.interfaces.eth0,{ip,mask:'255.255.255.0'});d.gateway='192.168.10.1';d.dns=WAN_DNS}Object.assign(r.interfaces['gi0/0'],{ip:'192.168.10.1',mask:'255.255.255.0',up:true});Object.assign(r.interfaces['gi0/1'],{ip:'198.51.100.2',mask:WAN_MASK,up:true});s.devices.push(modelDevice('wan-cloud','isp1','INTERNET',83,19));s.links.push({id:'L'+(++s.uid),a:'r1',ap:'gi0/1',b:'isp1',bp:'gi0/0',kind:'cat6a',length:3,kindSet:true});s.selected='r1';return s};
 if(typeof COMMANDS!=='undefined'){

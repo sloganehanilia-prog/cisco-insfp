@@ -25,7 +25,7 @@ renderPorts=function(d){
  const summary=box?'LAN · '+(d.interfaces.vlan1.ip||'sans adresse')+' / WAN · '+(d.interfaces.dsl0.ip||'sans adresse'):p.ip||'Sans IPv4';
  const status=link&&physicalStatus(lab,link);
  panel.innerHTML='<div class="peripheral-top"><strong>'+esc(summary)+'</strong><span class="tag">'+(box?'ADSL':d.dhcpLease?'DHCP':'Manuel')+'</span></div>'+
- (box?'<p>VLAN1 est la passerelle commune aux ports LAN et Wi-Fi. DSL0 relie le Cloud ADSL. Le pool DHCP et la règle NAT sont indépendants de l’adresse LAN.</p><button class="btn" id="officeSettings">Configurer le LAN et le DHCP</button>':
+ (box?'<p>VLAN1 est la passerelle commune aux ports LAN et Wi-Fi. DSL0 relie le Cloud ADSL. Le formulaire LAN ajuste le pool DHCP et la règle NAT. Après un changement de réseau, renouvelez les baux.</p><button class="btn" id="officeSettings">Configurer le LAN et le DHCP</button>':
  '<div class="peripheral-medium"><button class="btn" id="mediumEther" aria-pressed="'+(!radio)+'">Ethernet</button><button class="btn" id="mediumWifi" aria-pressed="'+radio+'">Wi-Fi</button></div>'+
  '<p class="'+(status?.data?'good':'')+'">'+esc(link?(status.data?'Connecté à '+device(lab,opposite(link,d.id)[0]).name+' · '+speedText(status.speed):status.why):'Aucune liaison · un seul support actif à la fois.')+'</p>'+
  '<div class="button-row">'+(link?'<button class="btn" id="unlinkEndpoint">Déconnecter</button>':radio?'<button class="btn primary" id="joinRadio">Associer Wi-Fi</button>':'<button class="btn primary" id="joinEther">Relier par câble</button>')+
@@ -79,4 +79,35 @@ renderInspector=function(){
  const card=document.createElement('details');card.className='peripheral-settings';
  card.innerHTML='<summary>Import V18 · liaisons à revoir ('+lab.migrationNotes.length+')</summary>'+lab.migrationNotes.map(n=>'<p>'+esc(n)+'</p>').join('')+'<button class="btn">Fermer cet avis</button>';
  card.querySelector('button').onclick=()=>{delete lab.migrationNotes;card.remove();persistPro()};$('#deviceInspector').prepend(card);
+};
+
+function openInternetCheck(id){
+ const devices=lab.devices.filter(d=>d.type==='pc'||(d.type==='router'&&!isWanCloud(d)));
+ const d=devices.find(x=>x.id===id)||devices.find(x=>x.type==='pc')||devices[0];
+ if(!d)return showProjectDialog('Tester Internet','<p>Ajoutez un modem-routeur ou un client à la grille.</p>');
+ const rows=internetChecks(lab,d.id),fault=rows.find(x=>!x.pass);
+ const dlg=showProjectDialog('Tester Internet · V20','<div class="pro-config-form"><label>Départ<select id="internetOrigin">'+devices.map(x=>'<option value="'+esc(x.id)+'" '+(x===d?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>'+
+ rows.map(r=>'<article class="peripheral-settings"><div class="peripheral-top"><strong>'+esc(r.name)+'</strong><span class="tag '+(r.pass?'beginner':'advanced')+'">'+(r.pass?'✓ OK':'✕ Échec')+'</span></div><p>'+esc(r.info)+'</p>'+(r.pass?'':'<strong>'+esc(device(lab,r.at)?.name||d.name)+' · '+esc(r.pt||r.name)+'</strong><p>'+esc(r.fix)+'</p>')+'</article>').join('')+
+ '<p id="leaseFeedback" role="status"></p><div class="button-row">'+(fault?'<button class="btn" id="checkLocate">Inspecter la panne</button>':'')+
+ (d.type==='pc'&&(!d.interfaces.eth0.ip||d.dhcpLease)?'<button class="btn" id="checkLease">'+(d.dhcpLease?'Renouveler le bail DHCP':'Obtenir une adresse par DHCP')+'</button>':'')+
+ '<button class="btn primary" id="checkAnimate">Animer le ping Internet</button></div></div>');
+ $('#internetOrigin').onchange=e=>openInternetCheck(e.target.value);
+ if(fault)$('#checkLocate').onclick=()=>{dlg.close();pro.selectedLink=null;pro.diagramSelection=null;lab.selected=device(lab,fault.at)?.id||d.id;pro.inspector='ports';pro.port=fault.pt||null;renderCanvas();renderInspector();renderConsole();$('#deviceInspector').scrollIntoView({block:'nearest'})};
+ if($('#checkLease'))$('#checkLease').onclick=()=>{
+  const r=requestDHCP(lab,d);
+  if(r.error){$('#leaseFeedback').textContent=r.text;return}
+  cleanTrace();refreshPro();openInternetCheck(d.id);
+ };
+ $('#checkAnimate').onclick=()=>{dlg.close();$('#pingSource').value=d.id;$('#pingDest').value=lab.devices.find(isWanCloud)?.id||'';$('#pingIP').value=WAN_SITES[0].ip;$('#pingIP').dataset.manual='1';startTrace(d,WAN_SITES[0].ip,true)};
+}
+const pageBeforeInternetCheck=labPage,initBeforeInternetCheck=initLab;
+labPage=function(){return pageBeforeInternetCheck().replace('<button class="btn" id="officeLab"','<button class="btn primary" id="internetCheck">Tester Internet</button><button class="btn" id="officeLab"')};
+initLab=function(){
+ initBeforeInternetCheck();
+ $('#internetCheck').onclick=()=>openInternetCheck(lab.selected);
+ const source=$('#pingSource'),previous=source.onchange;
+ source.onchange=function(e){
+  previous?.call(this,e);
+  if(!$('#pingIP').dataset.manual)updateDestination();
+ };
 };

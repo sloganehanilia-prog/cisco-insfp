@@ -40,13 +40,20 @@ physicalStatus=function(s,l){
 function reconcileAccess(s){
  for(const cloud of s.devices.filter(isWanCloud)){
   const line=s.links.find(l=>accessType(l.kind)&&(l.a===cloud.id||l.b===cloud.id)&&isAccessPair(device(s,l.a),device(s,l.b))&&portMedia(getPort(cloud,l.a===cloud.id?l.ap:l.bp)||{})===accessType(l.kind).media);
-  const wanted=line?(line.a===cloud.id?line.ap:line.bp):'gi0/0';
-  const previous=cloud.wanAccessPort||'gi0/0';
-  if(wanted!==previous){
-   const old=getPort(cloud,previous),next=getPort(cloud,wanted);
-   if(next&&old?.ip===WAN_GATEWAY&&old.mask===WAN_MASK&&!next.ip){next.ip=old.ip;next.mask=old.mask;old.ip='';old.mask='';}
-   cloud.wanAccessPort=wanted;
+  const direct=s.links.find(l=>!accessType(l.kind)&&(l.a===cloud.id||l.b===cloud.id)&&portMedia(getPort(cloud,l.a===cloud.id?l.ap:l.bp)||{})==='rj45');
+  const active=line||direct;
+  const wanted=active?(active.a===cloud.id?active.ap:active.bp):'gi0/0';
+  const next=getPort(cloud,wanted);
+  if(!next)continue;
+  // The FAI owns its default address. Rebuild its binding from the actual link,
+  // including a V19 save with missing or stale wanAccessPort metadata.
+  const ports=Object.values(cloud.interfaces).filter(p=>!p.management);
+  const defaults=ports.filter(p=>p.ip===WAN_GATEWAY&&(!p.mask||p.mask===WAN_MASK));
+  if((!next.ip||defaults.includes(next))&&(defaults.length||!ports.some(p=>p.ip))){
+    for(const p of defaults)if(p!==next){p.ip='';p.mask=''}
+    next.ip=WAN_GATEWAY;next.mask=WAN_MASK;
   }
+  cloud.wanAccessPort=wanted;
  }
 }
 const accessMigrateBase=migrateLab;

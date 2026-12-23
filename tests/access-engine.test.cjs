@@ -14,6 +14,11 @@ for(const t of ACCESS_TYPES){
  assert(cloud.wanAccessPort===t.port&&cloud.interfaces[t.port].ip===WAN_GATEWAY&&!cloud.interfaces['gi0/0'].ip,'Gateway moves once');
  assert(!labStateError(s),'Saved project valid: '+labStateError(s));
  const restored=JSON.parse(JSON.stringify(s));migrateLab(restored);assert(!labStateError(restored),'Reload');
+ const savedCloud=device(restored,'isp1');
+ savedCloud.interfaces[t.port].ip='';savedCloud.interfaces[t.port].mask='';
+ migrateLab(restored);
+ assert(configuredIP(restored,WAN_GATEWAY).length===1&&savedCloud.interfaces[t.port].ip===WAN_GATEWAY,'Restoration '+t.short);
+ assert(tracePing(restored,device(restored,'r1'),WAN_GATEWAY).ok,'Gateway ping '+t.short);
  assert(walkL2(s,r,'gi0/1',cloud,t.port).ok,'Packets traverse modem');
  assert(accessChecks(s).every(c=>c.ok),'Healthy access checks');
  a.link.length=t.max+1;

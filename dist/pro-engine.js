@@ -108,7 +108,11 @@ function walkL2(s,from,fp,to,tp){
 }
 function configuredIP(s,ip){return s.devices.flatMap(d=>Object.values(d.interfaces).filter(p=>p.ip===ip).map(p=>({d,p})))}
 function ipsFor(d){return Object.values(d.interfaces).filter(p=>!p.management&&p.ip&&valIP(p.ip)&&maskPrefix(p.mask)>=0)}
-function resolveHop(s,cur,ips,ip){let choices=configuredIP(s,ip);if(!choices.length)return {ok:false,diagnostic:reason('L3','next-ip',cur.id,ips[0]?.name,'Adresse du prochain saut '+ip+' absente du réseau virtuel.','Vérifiez l’adresse de passerelle ou de prochain saut.')};
+function resolveHop(s,cur,ips,ip){let choices=configuredIP(s,ip);if(!choices.length&&cur.model==='dsl-router'&&ip===WAN_GATEWAY){
+ const line=cable(s,cur.id,'dsl0');
+ return {ok:false,diagnostic:line?reason('L3','provider-ip',cur.id,'dsl0','La ligne de '+cur.name+' cherche la passerelle '+ip+' qui manque côté FAI.','Dans les propriétés du Cloud, comparez son IPv4 avec le prochain saut de la route par défaut du modem.'):reason('L1','cable',cur.id,'dsl0',cur.name+' ne possède aucune ligne ADSL.','Reliez DSL0 au Cloud Internet avec Auto câble puis choisissez ADSL RJ11.')};
+}
+if(!choices.length)return {ok:false,diagnostic:reason('L3','next-ip',cur.id,ips[0]?.name,'Adresse du prochain saut '+ip+' absente du réseau virtuel.','Vérifiez l’adresse de passerelle ou de prochain saut.')};
  if(choices.length>1)return {ok:false,diagnostic:reason('L3','duplicate',choices[0].d.id,choices[0].p.name,'Adresse IPv4 dupliquée : '+ip+'.','Attribuez une adresse unique à chaque interface.')};
  let dest=choices[0],eligible=ips.filter(p=>sameSubnet(p.ip,ip,p.mask));if(!eligible.length)return {ok:false,diagnostic:reason('L3','next-subnet',cur.id,ips[0]?.name,'Le prochain saut '+ip+' n’est dans aucun sous-réseau connecté.','Corrigez l’adresse, le masque ou le prochain saut.')};
  let last;for(let p of eligible){let w=walkL2(s,cur,p.name,dest.d,dest.p.name);if(w.ok&&dest.p.up&&dest.d.power!==false)return {ok:true,steps:w.steps,dest,source:p};last=w.diagnostic||reason('L1','down',dest.d.id,dest.p.name,'Interface destinataire inactive.','Activez le port. ',w.steps||[])}return {ok:false,diagnostic:last}

@@ -149,3 +149,55 @@ function configureOffice(s,d,ip,enabled,start,end,dns){
  const n=wanNat(d);n.rules=[{net,wild:'0.0.0.255',acl:1}];n.table=[];
  return {ok:true};
 }
+
+// Tests indépendants sur une copie. Aucun bail ni entrée NAT du projet n'est modifié.
+function internetChecks(state,id){
+ const s=JSON.parse(JSON.stringify(state)), d=device(s,id), rows=[];
+ if(!d)return rows;
+ const row=(name,pass,info,fix='',at=id,pt='')=>rows.push({name,pass,info,fix,at,pt});
+ const test=(name,r,info)=>{
+  const f=r.diagnostic;
+  row(name,r.ok,r.ok?info:f?.message||r.message,f?.fix||'',f?.at||id,f?.pt||'');
+  return r.ok;
+ };
+ if(!d.power){row('Alimentation',false,d.name+' est éteint.','Rallumez cet équipement dans Propriétés.');return rows}
+ if(d.type==='pc'){
+  const p=d.interfaces.eth0, l=cable(s,id,'eth0'), status=l&&physicalStatus(s,l);
+  if(!status?.data){
+   row('Liaison locale',false,status?.why||'Aucune liaison sur ETH0.',status?.fix||'Reliez le client au LAN par Ethernet ou associez sa carte Wi-Fi.',status?.at||id,status?.pt||'eth0');return rows
+  }
+  row('Liaison locale',true,d.name+' · '+(p.media==='wifi'?'Wi-Fi':'Ethernet'));
+  if(!p.ip){
+   const trial=requestDHCP(s,d);
+   row('IPv4 / DHCP',false,trial.error?trial.text:'Aucune IPv4. Le serveur propose '+p.ip+'.',trial.error?'Vérifiez le service DHCP et les adresses disponibles sur ce réseau local.':'Cliquez sur Obtenir une adresse par DHCP ou saisissez une IPv4 manuelle.',id,'eth0');return rows
+  }
+  if(!isUsableHost(p.ip,p.mask)||configuredIP(s,p.ip).length>1){
+   row('IPv4',false,'Adresse incorrecte ou déjà utilisée · '+p.ip,'Attribuez une adresse hôte unique et un masque valide.',id,'eth0');return rows
+  }
+  row('IPv4',true,p.ip+' / '+maskPrefix(p.mask)+(d.dhcpLease?' · DHCP':' · manuelle'));
+  if(!valIP(d.gateway)||d.gateway===p.ip||!sameSubnet(p.ip,d.gateway,p.mask)){
+   row('Passerelle LAN',false,'La passerelle '+(d.gateway||'absente')+' ne convient pas à ce réseau.','Utilisez l’IPv4 LAN du routeur du même sous-réseau ou renouvelez le bail DHCP.',id,'eth0');return rows
+  }
+  if(!test('Passerelle LAN',tracePing(s,d,d.gateway),d.gateway))return rows;
+ }
+ const cloud=s.devices.find(isWanCloud);
+ if(!cloud){row('Accès FAI',false,'Aucun Cloud Internet.','Ajoutez le Cloud et reliez-le à votre équipement d’accès.');return rows}
+ const line=s.links.find(l=>l.a===cloud.id||l.b===cloud.id);
+ if(!line){row('Accès FAI',false,cloud.name+' est isolé.','Utilisez Auto câble entre le Cloud et le modem-routeur puis choisissez ADSL.',cloud.id);return rows}
+ const ph=physicalStatus(s,line);
+ if(!ph.data){row('Ligne FAI',false,ph.why,ph.fix,ph.at,ph.pt);return rows}
+ row('Ligne FAI',true,cloud.name+' · '+ph.speed+' Mb/s');
+ const t=wanResult(s,d,WAN_SITES[0].ip);
+ if(!test('Internet par IPv4',t,t.path.join(' → ')+(t.nat?' · NAT '+t.nat.insideLocal+' → '+t.nat.insideGlobal:'')))return rows;
+ if(d.type!=='pc')return rows;
+ const dns=dnsAddress(d);
+ const q=resolveLabDNS(s,d,'google.com');
+ if(q.error){
+  const f=q.serviceResult?.diagnostic;
+  row('DNS',false,(dns||'Aucun DNS')+' · '+q.text,'Le trajet IP fonctionne. Vérifiez le DNS du client ou du pool DHCP, puis renouvelez le bail. Le DNS du FAI virtuel est '+WAN_DNS+'. Pour un DNS local, vérifiez aussi son enregistrement A.',f?.at||id,f?.pt);return rows
+ }
+ row('DNS',true,dns+' · google.com → '+q.resolvedIP);
+ const web=runLabService(s,d,'https','google.com');
+ test('HTTPS',web.serviceResult||{ok:false,message:web.text},web.text.split('\n')[0]);
+ return rows;
+}
