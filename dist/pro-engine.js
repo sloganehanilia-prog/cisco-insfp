@@ -92,7 +92,7 @@ function walkL2(s,from,fp,to,tp){
  while(q.length){let [id,p,tag,hops]=q.shift(),key=id+'|'+p+'|'+tag;if(seen.has(key))continue;seen.add(key);let l=cable(s,id,p);if(!l){if(!hops.length)mark('L1','cable',id,p,'Aucun câble sur '+device(s,id).name+' '+p+'.','Reliez ce port à un port compatible.',hops);continue}
  let [dest,dp]=opposite(l,id),dd=device(s,dest),inp=getPort(dd,dp),st=physicalStatus(s,l);if(!st.data){mark(st.kind==='management'?'L2':'L1',st.code,st.at||id,st.pt||p,st.why,st.fix,hops);continue}
  if(typeof stpPermits==='function'&&!stpPermits(s,l,id,p,tag,stpCache)){mark('L2','stp-block',id,p,'Port bloqué par STP pour prévenir une boucle.','Consultez show spanning-tree.',hops);continue}let path=[...hops,step(l,id)];if(dest===to.id&&dp===tp){if(tag===null)return {ok:true,steps:path};mark('L2','tag',dest,dp,'La destination reçoit une trame taguée inattendue.','Vérifiez le mode access et le VLAN natif.',path);continue}
- if(dd.type!=='switch'||inp.mode==='routed'){mark('L3','wrong-hop',dest,dp,dd.name+' termine la liaison de couche 2 avant la destination.','Vérifiez la passerelle et le prochain saut.',path);continue}
+ if((dd.type!=='switch'&&dd.model!=='dsl-router')||inp.mode==='routed'){mark('L3','wrong-hop',dest,dp,dd.name+' termine la liaison de couche 2 avant la destination.','Vérifiez la passerelle et le prochain saut.',path);continue}
  let v=inp.mode==='trunk'?(tag===null?inp.native:tag):(tag===null?inp.vlan:null);
  if(v===null){mark('L2','access-tag',dest,dp,'Trame 802.1Q taguée reçue sur un port access.','Configurez les deux extrémités du trunk de manière cohérente.',path);continue}
  if(!dd.vlans[v]){mark('L2','missing-vlan',dest,dp,'VLAN '+v+' absent sur '+dd.name+'.','Créez le VLAN '+v+' sur '+dd.name+'.',path);continue}

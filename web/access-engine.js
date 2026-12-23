@@ -6,7 +6,8 @@ const ACCESS_TYPES=[
 ];
 const accessType=id=>ACCESS_TYPES.find(t=>t.id===id);
 const isAccessModem=d=>['access-modem','ont-gpon','ont-xgs','adsl-modem'].includes(d?.model);
-const isAccessPair=(a,b)=>isWanCloud(a)&&isAccessModem(b)||isWanCloud(b)&&isAccessModem(a);
+const accessTerminal=d=>isAccessModem(d)||d?.model==='dsl-router';
+const isAccessPair=(a,b)=>isWanCloud(a)&&accessTerminal(b)||isWanCloud(b)&&accessTerminal(a);
 const accessMedia=p=>ACCESS_TYPES.some(t=>t.media===portMedia(p));
 for(const t of ACCESS_TYPES){
  PORT_MEDIA[t.media]={label:t.label,rates:[t.rate]};
@@ -26,7 +27,7 @@ function accessLinkProblem(s,l,ignore=null){
  if(t&&!isAccessPair(a,b))return {code:'access-endpoint',why:'Cette liaison opérateur doit relier un Cloud Internet à un modem ou ONT compatible.',at:isAccessModem(a)?a.id:b?.id||l.a,pt:isAccessModem(a)?l.ap:l.bp,fix:'Dans le laboratoire, sélectionnez le Cloud et un modem/ONT de la technologie choisie.'};
  if(!t&&isAccessPair(a,b))return {code:'access-mode',why:'Le lien Cloud → modem nécessite une fibre FTTH ou une paire téléphonique ADSL.',at:isAccessModem(a)?a.id:b.id,pt:isAccessModem(a)?l.ap:l.bp,fix:'Modifiez la liaison et sélectionnez FTTH ou ADSL. La sortie du modem vers le routeur est Ethernet.'};
  if(t&&isAccessPair(a,b)){
-  const cloud=isWanCloud(a)?a:b,modem=isAccessModem(a)?a:b;
+  const cloud=isWanCloud(a)?a:b,modem=accessTerminal(a)?a:b;
   if(s.links.some(k=>k!==l&&k.id!==ignore&&(k.a===cloud.id||k.b===cloud.id||(accessType(k.kind)&&(k.a===modem.id||k.b===modem.id)))))return {code:'access-busy',why:'Le Cloud ou le modem a déjà un accès opérateur dans ce TP.',at:cloud.id,pt:cloud.id===a.id?l.ap:l.bp,fix:'Retirez ou modifiez l’ancienne liaison opérateur avant de sélectionner un autre accès.'};
  }
  return null;

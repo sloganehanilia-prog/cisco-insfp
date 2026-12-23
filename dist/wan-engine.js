@@ -28,7 +28,7 @@ function wanResult(s,from,ip,protocol='ICMP',record=false){
  if(isPrivateWanIP(fw.sourceIP)){
   for(let i=logical.length-2;i>=0;i--){
    let d=device(s,logical[i]);if(!d||d.type==='pc'||!d.routing||isWanCloud(d))continue;let enter=fsteps.find(h=>h.to===d.id),leave=fsteps.find(h=>h.from===d.id),n=d.nat;
-   if(!enter||!leave||!n?.overload||n.outside!==leave.fromPort||n.roles?.[enter.toPort]!=='inside'||n.roles?.[leave.fromPort]!=='outside'||!natRuleMatch(n,fw.sourceIP))continue;
+   if(!enter||!leave||!n?.overload||n.outside!==leave.fromPort||n.roles?.[d.model==='dsl-router'&&getPort(d,enter.toPort)?.mode==='access'?'vlan1':enter.toPort]!=='inside'||n.roles?.[leave.fromPort]!=='outside'||!natRuleMatch(n,fw.sourceIP))continue;
    let p=getPort(d,leave.fromPort);if(!p?.up||!valIP(p.ip)||isPrivateWanIP(p.ip))continue;translated=p.ip;edge=d;
    let old=(n.table||[]).find(x=>x.protocol===protocol&&x.insideLocal===fw.sourceIP&&x.outsideGlobal===ip),occupied=new Set((n.table||[]).map(x=>x.globalPort));let globalPort=old?.globalPort||40000;while(!old?.globalPort&&occupied.has(globalPort))globalPort++;
    entry={protocol,insideLocal:fw.sourceIP,insideGlobal:translated,outsideGlobal:ip,localPort:old?.localPort||50000+(ipNum(fw.sourceIP)%1000),globalPort,outsidePort:protocol==='DNS'?53:protocol==='HTTPS'?443:protocol==='HTTP'?80:null};break;

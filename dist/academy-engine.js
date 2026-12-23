@@ -15,12 +15,14 @@ MODELS.push(M('wifi-ap','Point d’accès Wi-Fi (TP)','switch','Wi-Fi','Pont Eth
  M('wifi-client','PC Wi-Fi (TP)','pc','Wi-Fi','Terminal sans fil du laboratoire, même configuration IP que les PC filaires.',[group('eth',1,'wifi',[100,300,600],0)],true,false),
  M('firewall-lab','Pare-feu routé (TP)','router','Sécurité','Pare-feu pédagogique à politique de transfert IP autorisé/refusé ; aucun trafic réel.',[group('gi0/',3,'rj45',[100,1000],0)],true,true));
 CABLES.push(C('wifi','Association Wi-Fi (virtuelle)','Sans fil',['wifi'],['wifi'],[100,300,600],100,'#c084fc','Association AP-client : SSID et profil de sécurité doivent correspondre. Pas de simulation radio réelle.'));
+function isRadioAP(d){return d?.model==='wifi-ap'||d?.model==='dsl-router'}
+function isRadioClient(d){return d?.model==='wifi-client'||!!d&&MODELS.some(m=>m.dual&&m.id===d.model)}
 function wifiProfile(d){return d.wifi||{ssid:'NETLAB',security:'wpa2'};}
 const academyPhysicalBase=physicalStatus;
 physicalStatus=function(s,l){
  let st=academyPhysicalBase(s,l);if(l.kind!=='wifi'||!st.connected)return st;
  let a=device(s,l.a),b=device(s,l.b),pa=wifiProfile(a),pb=wifiProfile(b);
- if(![a.model,b.model].includes('wifi-ap')||![a.model,b.model].includes('wifi-client')||pa.ssid!==pb.ssid||pa.security!==pb.security)return {...st,data:false,connected:false,speed:0,code:'wifi-profile',why:'Association Wi-Fi refusée : AP/client, SSID ou sécurité incompatibles.',fix:'Vérifiez le SSID et le profil WPA2/WPA3 du point d’accès et du terminal.'};
+ if(!(isRadioAP(a)&&isRadioClient(b)||isRadioAP(b)&&isRadioClient(a))||pa.ssid!==pb.ssid||pa.security!==pb.security)return {...st,data:false,connected:false,speed:0,code:'wifi-profile',why:'Association Wi-Fi refusée : AP/client, SSID ou sécurité incompatibles.',fix:'Vérifiez le SSID et le profil WPA2/WPA3 du point d’accès et du terminal.'};
  return {...st,why:'Association Wi-Fi virtuelle opérationnelle'};
 };
 /* STP : arbre déterministe par VLAN, avec priorité racine et coût de lien. */
@@ -190,7 +192,8 @@ function examScore(s,id=s.academyExam){let exam=ACADEMY_EXAMS.find(e=>e.id===id)
  else if(id==='firewall'){let t=p?tracePing(s,p,'192.168.20.20'):null;add('Liens physiques actifs',s.links.length===2&&s.links.every(l=>physicalStatus(s,l).data),5,'Contrôlez les deux câbles.');add('Pare-feu en politique de refus',r?.model==='firewall-lab'&&fwDenied(r),5,'Appliquez le refus dans Config. avancée.');add('Ping bloqué précisément par la politique',t?.diagnostic?.code==='firewall-policy'&&t.diagnostic.at==='r1',10,'Le trafic doit être bloqué par FW1 et non par une panne physique ou IP.');}
  return {exam,results,score:results.reduce((n,x)=>n+(x.ok?x.points:0),0),max:20};
 }
-function associateWifi(s,apId,clientId){let a=device(s,apId),b=device(s,clientId);if(a?.model!=='wifi-ap'||b?.model!=='wifi-client')return {ok:false,message:'Sélectionnez un AP et un PC Wi-Fi.'};if(s.links.length>=180)return {ok:false,message:'Limite de liaisons atteinte.'};if(!a.power||!b.power)return {ok:false,message:'Les équipements doivent être allumés.'};let p=Object.values(a.interfaces).find(p=>p.media==='wifi'&&!cable(s,a.id,p.name)),q=b.interfaces.eth0;if(!p||cable(s,b.id,q.name))return {ok:false,message:'Aucune radio libre ou client déjà associé.'};let l={id:'L'+(++s.uid),a:a.id,ap:p.name,b:b.id,bp:q.name,kind:'wifi',length:3,kindSet:true};p.up=true;q.up=true;s.links.push(l);return {ok:true,link:l,status:physicalStatus(s,l)};}
+function associateWifi(s,apId,clientId){let a=device(s,apId),b=device(s,clientId);if(!isRadioAP(a)||!isRadioClient(b))return {ok:false,message:'Sélectionnez un point d’accès et un terminal Wi-Fi.'};if(s.links.length>=180)return {ok:false,message:'Limite de liaisons atteinte.'};if(!a.power||!b.power)return {ok:false,message:'Les équipements doivent être allumés.'};let p=Object.values(a.interfaces).find(p=>p.media==='wifi'&&!cable(s,a.id,p.name)),q=b.interfaces.eth0;if(!p||cable(s,b.id,q.name))return {ok:false,message:'Aucune radio libre ou client déjà associé.'};if(q.media!=='wifi'){const switched=selectMedium(s,b,'wifi');if(!switched.ok)return switched;}
+let l={id:'L'+(++s.uid),a:a.id,ap:p.name,b:b.id,bp:q.name,kind:'wifi',length:3,kindSet:true};p.up=true;q.up=true;s.links.push(l);return {ok:true,link:l,status:physicalStatus(s,l)};}
 /* Référentiel : rendre les commandes existantes exécutables et ajouter les syntaxes utiles. */
 const academyLiveCommands=['router ospf','network <IP> <wildcard> area','show ip ospf neighbor','router bgp','neighbor <IP> remote-as','show ip bgp summary','show spanning-tree','spanning-tree vlan <id> priority','ipv6 unicast-routing','ipv6 address','ipv6 route','show ipv6 route','show ip protocols','show ip bgp','show ipv6 interface brief','show ipv6 neighbors'];
 for(let c of COMMANDS)if(academyLiveCommands.some(x=>c.cmd.startsWith(x)))c.live=true;

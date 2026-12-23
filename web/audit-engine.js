@@ -5,7 +5,7 @@ const labID=x=>labString(x,64)&&/^[A-Za-z0-9_-]+$/.test(x)&&!['__proto__','proto
 const labPortID=x=>labString(x,40)&&/^[a-z][a-z0-9/]*[0-9]$/i.test(x);
 const optionalIP=x=>x===''||valIP(x);
 function labStateError(s,{legacy=false}={}){
- if(!labObject(s)||s.version!==VERSION||!['free','route','vlan','trunk','diagnostic','dhcp','services','internet'].includes(s.scenario)||!Array.isArray(s.devices)||s.devices.length>32||!Array.isArray(s.links)||s.links.length>180)return 'Structure, version ou taille du projet incorrecte.';
+ if(!labObject(s)||s.version!==VERSION||!['free','route','vlan','trunk','diagnostic','dhcp','services','internet'].includes(s.scenario)||!Array.isArray(s.devices)||s.devices.length>72||!Array.isArray(s.links)||s.links.length>180)return 'Structure, version ou taille du projet incorrecte.';
  const ids=new Map(),linkIds=new Set(),used=new Set();
  for(const d of s.devices){
   if(!labObject(d)||!labID(d.id)||ids.has(d.id)||!['pc','router','switch'].includes(d.type)||!labString(d.name,80)||!d.name.trim()||!Number.isFinite(d.x)||!Number.isFinite(d.y)||Math.abs(d.x)>100000||Math.abs(d.y)>100000)return 'Équipement invalide ou identifiant en double.';

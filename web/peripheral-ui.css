@@ -1,0 +1,16 @@
+.network-glyph{display:inline-grid;place-items:center;color:var(--cyan)}
+.network-glyph svg{display:block;width:23px;height:23px}
+.pro-device .network-glyph svg{width:31px;height:31px;color:#87e2e1}
+.peripheral-settings{display:grid;gap:10px;border:1px solid var(--border);background:var(--bg);border-radius:9px;padding:12px;margin:0 0 14px;font-size:13px;overflow-wrap:anywhere}
+.peripheral-settings:last-child{margin:14px 0 0}
+.peripheral-settings p{font-size:12px;margin:0}
+.peripheral-settings .btn{padding:7px 10px;font-size:12px}
+.peripheral-settings .button-row,.peripheral-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.peripheral-top{justify-content:space-between}
+.peripheral-medium{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.peripheral-medium .btn{justify-content:center}
+.peripheral-medium [aria-pressed=true]{color:var(--cyan);border-color:var(--cyan);background:#39d6e516}
+.peripheral-settings label{display:grid;gap:5px;color:var(--muted);font-size:12px;min-width:0}
+.peripheral-settings select{min-width:0;width:100%}
+.peripheral-settings summary{cursor:pointer;color:var(--orange)}
+#officeConfig input[type=checkbox]{width:auto}
