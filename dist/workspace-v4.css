@@ -1,0 +1,87 @@
+/* Responsive layout and usable hit targets for the lab. */
+.cmd-shortcut{color:var(--cyan);font-weight:500;font-size:.88em;overflow-wrap:anywhere}
+.workspace-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:11px 14px;margin-bottom:12px}
+.workspace-label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.workspace-label small{color:var(--muted);font-size:12px}
+.workspace-dot{width:8px;height:8px;background:#36d9ad;border-radius:50%;box-shadow:0 0 9px #36d9ad50}
+.workspace-jumps{display:flex;gap:6px;flex-wrap:wrap}
+.workspace-jumps .btn{min-height:36px}
+.lab-workspace{min-width:0}.workspace-main,.workspace-graph,.workspace-extras{min-width:0}
+.pro-canvas{flex:1 1 auto;height:clamp(380px,48vh,570px);min-height:380px;max-height:none;touch-action:none;overscroll-behavior:contain;cursor:grab}
+.pro-canvas.panning{cursor:grabbing;user-select:none}
+.pro-stage{display:flex;align-items:center;justify-content:center;min-width:100%;min-height:100%;position:relative;flex:none}
+.pro-board{flex:none;min-height:0!important;min-width:0!important;aspect-ratio:auto;overflow:visible}
+/* Scale the full device around its world-coordinate centre. The card,
+   hardware illustration, LEDs, text, border and hit box shrink together. */
+.pro-device{width:111px;height:88px;min-height:0;max-width:none!important;transform:translate(-50%,-50%) scale(var(--node-scale,1));transform-origin:center}
+.pro-nodes{overflow:hidden}
+.pro-device strong{font-size:12px}.pro-device small{font-size:10px}
+.pro-grid-caption{position:sticky;bottom:0;left:0;pointer-events:none;z-index:9;text-transform:none;line-height:1.2}
+.pro-canvas-tools .iconbtn{min-height:35px;min-width:35px}.pro-canvas-footer .btn{min-height:35px}
+.pro-console .terminal{height:auto;min-height:0;max-height:none;display:flex;flex-direction:column}
+.pro-console .terminal-log{height:clamp(280px,42vh,440px);min-height:180px;max-height:none;flex:0 0 auto;overflow:auto;scrollbar-gutter:stable;padding:13px 14px;font-size:13px;line-height:1.55}
+.pro-console .lab-head{flex-wrap:wrap;gap:6px}
+/* Keep the CLI uninterrupted; learning aids live outside, below the terminal. */
+.cli-assistant{padding:12px 14px;background:var(--panel);border-top:1px solid var(--border);color:var(--text);display:grid;gap:9px;min-width:0}
+.cli-assistant-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.cli-assistant-head>label:first-child{font-size:14px;font-weight:650}
+.cli-toggle{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;cursor:pointer}
+.cli-toggle input{width:16px;height:16px;accent-color:var(--cyan)}
+#cliChoice{width:100%;min-width:0;min-height:38px;font:13px var(--mono);color:var(--text);background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:6px 9px;text-overflow:ellipsis}
+.cli-details{display:grid;gap:6px;min-width:0;border-left:2px solid var(--cyan);padding-left:10px}
+.cli-details[hidden]{display:none}
+.cli-details p{font:13px/1.5 var(--sans);margin:0;color:var(--text)}
+.cli-details small{font:12px/1.4 var(--sans);color:var(--muted)}
+.cli-example-line{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.cli-example-line code{font:12px/1.5 var(--mono);color:var(--cyan);overflow-wrap:anywhere}
+.cli-short.btn{padding:4px 8px;min-height:30px;font:11px var(--mono);white-space:normal;text-align:left}
+.workspace-expanded{position:fixed;inset:0;z-index:1000;background:var(--bg);padding:12px;display:grid;grid-template-rows:auto minmax(0,1fr);max-height:100dvh;overflow:hidden}
+.workspace-expanded:fullscreen{height:100%;width:100%;max-height:100%;padding:12px}
+body.workspace-open{overflow:hidden}
+.workspace-expanded .workspace-bar{margin-bottom:10px}
+.workspace-expanded .workspace-extras{display:none}
+.workspace-expanded .workspace-main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(350px,1fr);gap:12px;overflow:hidden;min-height:0}
+.workspace-expanded .workspace-graph,.workspace-expanded .pro-panels{overflow:auto;overscroll-behavior:contain;min-height:0;padding-right:3px;scrollbar-width:thin}
+.workspace-expanded .pro-panels{display:flex;flex-direction:column;gap:12px;margin:0;scrollbar-gutter:stable}.workspace-expanded .pro-console{order:-1}
+.workspace-expanded .pro-inspector,.workspace-expanded .pro-console{flex:0 0 auto}
+.workspace-expanded .pro-workbench{grid-template-columns:180px minmax(0,1fr)}
+.workspace-expanded .pro-canvas{height:clamp(350px,58vh,900px)}
+.workspace-expanded .pro-console .terminal-log{height:clamp(160px,35dvh,420px);min-height:160px}
+.workspace-expanded .pro-ping-form{grid-template-columns:1fr 1fr}
+.workspace-expanded .pro-sim{margin-bottom:12px}
+@media(max-width:1100px){.workspace-expanded .workspace-main{display:block;overflow:auto;overscroll-behavior:contain}.workspace-expanded .workspace-graph,.workspace-expanded .pro-panels{overflow:visible;padding:0}.workspace-expanded .pro-panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:780px){.workspace-expanded{padding:8px}.workspace-expanded .pro-workbench,.workspace-expanded .pro-panels{grid-template-columns:1fr}.pro-canvas{height:clamp(330px,48vh,520px);min-height:330px}.workspace-expanded .pro-canvas{height:clamp(320px,53vh,550px);min-height:320px}.workspace-jumps .btn,.pro-canvas-tools .iconbtn,#cliChoice,.cli-short.btn{min-height:42px}.workspace-jumps{width:100%}.workspace-jumps .btn{flex:1 1 auto}#cliChoice,.term-entry input{font-size:16px!important;min-height:42px}.pro-console .terminal-log{height:260px}.pro-panels .pro-console{order:-1}.pro-console .lab-head .btn{min-height:35px}.pro-model-list{height:170px}}
+@media(max-width:420px){.workspace-label small{display:none}.workspace-bar{padding:9px}.workspace-jumps .btn{font-size:11px;padding:6px 8px}.cli-assistant{padding:10px}.pro-canvas-tools .iconbtn{min-width:35px}}
+@media(prefers-reduced-motion:reduce){.workspace-expanded *{scroll-behavior:auto!important}}
+.workspace-jumps .btn.active{border-color:var(--cyan);color:var(--cyan);background:color-mix(in srgb,var(--cyan) 10%,var(--panel))}
+
+.pro-grid-caption{max-width:100%;width:auto;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.pro-box-head,.pro-toolbar-left,.pro-toolbar-right{min-width:0;flex-wrap:wrap}
+.pro-console .term-entry input{min-width:0}
+.pro-console .term-entry .term-prompt{max-width:46%;overflow:hidden;text-overflow:ellipsis}
+.pro-canvas:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+@media(max-width:980px){.workspace-expanded .pro-panels{grid-template-columns:1fr}}
+@media(max-width:480px){.pro-console .term-entry{flex-wrap:nowrap;padding:8px 7px;gap:5px}.pro-console .term-entry .term-prompt{max-width:45%;flex-shrink:1}.pro-console .term-entry button{min-height:42px;padding:4px 6px}.pro-dialog .pro-form-grid{grid-template-columns:1fr}.pro-palette-body,.pro-model-list,.pro-canvas-shell{min-width:0}.workspace-expanded{padding:env(safe-area-inset-top,8px) 8px env(safe-area-inset-bottom,8px)}}
+/* The world board—not a smaller centered child—fills every usable pixel. */
+.pro-canvas{overflow-anchor:none;background:#071321;overscroll-behavior:contain}
+.pro-stage{display:block;min-width:100%;min-height:100%;padding:0;margin:0}
+.pro-board{margin:0;box-sizing:border-box;background-position:0 0}
+.pro-canvas.drop-target{outline:2px solid var(--cyan);outline-offset:-2px}
+.pro-canvas.drop-target .pro-board{box-shadow:inset 0 0 0 2px #43d9e650}
+.pro-model[draggable="true"]{cursor:grab}
+.pro-model[draggable="true"]:active{cursor:grabbing}
+/* The hint above the board already explains the gestures; do not create a scrollable footer. */
+.pro-grid-caption{display:none}
+
+/* Steady lab: reserved scrollbars prevent ResizeObserver feedback when
+   zooming or when a fractional-size board touches the viewport edges. */
+.pro-canvas{overflow:scroll;scrollbar-gutter:stable;scrollbar-color:#30475b #071321;flex:1 1 auto;scroll-behavior:auto}
+.pro-console .terminal{overflow:hidden;border:0}
+.pro-console .term-entry{background:#060e18;min-height:48px;flex-wrap:nowrap}
+.pro-console .term-entry input{flex:1 1 0;min-width:0}
+.pro-console .term-entry button{flex:0 0 auto}
+.pro-console .term-help{font-size:11px;color:#a0b5c7;padding:7px 12px}
+.pro-console{min-width:0;scroll-margin-top:80px}
+.pro-fault-pin.show{animation:none;box-shadow:0 0 0 3px #ff778425}
+body:has(#labWorkspace) .signature{animation:none}
+@media(prefers-reduced-motion:reduce){.workspace-expanded *{scroll-behavior:auto!important}.signature,.pro-fault-pin.show{animation:none!important}}

@@ -76,15 +76,15 @@ renderConsole=function(){consoleWorkspaceBase();renderCli();};
    s'étend lorsque le zoom révèle de nouvelles coordonnées. */
 let viewportObserver=null,panPointers=new Map(),panOrigin=null,pinchOrigin=null,cameraFrame=0,gridGeo=null,gridBoard=null;
 function cameraDimensions(){let v=$('#proCanvas');if(!v)return null;return {width:v.clientWidth||640,height:v.clientHeight||380}}
-function gridCameraGeometry(){let g=cameraDimensions()||{width:640,height:380};return gridGeo||NetLabGrid.geometry(g.width,g.height,pro.zoom,lab.devices)}
+function gridCameraGeometry(){let g=cameraDimensions()||{width:640,height:380};return gridGeo||NetLabGrid.geometry(g.width,g.height,pro.zoom,typeof diagramWorldObjects==="function"?diagramWorldObjects():lab.devices)}
 function gridPoint(p){return NetLabGrid.project(gridCameraGeometry(),p)}
 function gridWorldFromClient(x,y){let b=$('#proBoard').getBoundingClientRect();return NetLabGrid.unproject(gridCameraGeometry(),{x:(x-b.left)/b.width*100,y:(y-b.top)/b.height*100})}
-function suggestGridPlacement(){let v=$('#proCanvas'),b=$('#proBoard'),g=gridCameraGeometry();if(!v||!b)return {x:50,y:50};let r=v.getBoundingClientRect(),br=b.getBoundingClientRect(),lo=gridWorldFromClient(Math.max(r.left,br.left),Math.max(r.top,br.top)),hi=gridWorldFromClient(Math.min(r.left+v.clientWidth,br.right),Math.min(r.top+v.clientHeight,br.bottom));return NetLabGrid.suggestedPosition(g,{left:lo.x,right:hi.x,top:lo.y,bottom:hi.y},lab.devices)}
+function suggestGridPlacement(){let v=$('#proCanvas'),b=$('#proBoard'),g=gridCameraGeometry();if(!v||!b)return {x:50,y:50};let r=v.getBoundingClientRect(),br=b.getBoundingClientRect(),lo=gridWorldFromClient(Math.max(r.left,br.left),Math.max(r.top,br.top)),hi=gridWorldFromClient(Math.min(r.left+v.clientWidth,br.right),Math.min(r.top+v.clientHeight,br.bottom));return NetLabGrid.suggestedPosition(g,{left:lo.x,right:hi.x,top:lo.y,bottom:hi.y},typeof diagramPlacementObjects==="function"?diagramPlacementObjects():lab.devices)}
 function reprojectMarkers(){let p=$('#packet'),d=device(lab,pro.location);if(p?.classList.contains('show')&&d){let pos=gridPoint(d);p.style.left=pos.x+'%';p.style.top=pos.y+'%'}if($('#faultPin')?.classList.contains('show')&&pro.trace?.diagnostic)showFault(pro.trace.diagnostic)}
 function sizeCamera(anchor,draw=true){let v=$('#proCanvas'),stage=$('#proStage'),b=$('#proBoard'),geo=cameraDimensions();if(!v||!stage||!b||!geo)return;
  let old=b.getBoundingClientRect(),vr=v.getBoundingClientRect(),a=anchor||{x:vr.left+v.clientWidth/2,y:vr.top+v.clientHeight/2};
  let target=gridBoard===b&&gridGeo&&old.width&&old.height?NetLabGrid.unproject(gridGeo,{x:(a.x-old.left)/old.width*100,y:(a.y-old.top)/old.height*100}):{x:50,y:50};
- let next=NetLabGrid.geometry(geo.width,geo.height,pro.zoom,lab.devices),changed=gridBoard!==b||!gridGeo||['width','height','zoom'].some(k=>gridGeo[k]!==next[k])||gridGeo.x.min!==next.x.min||gridGeo.y.min!==next.y.min||gridGeo.x.scale!==next.x.scale||gridGeo.y.scale!==next.y.scale;
+ let next=NetLabGrid.geometry(geo.width,geo.height,pro.zoom,typeof diagramWorldObjects==="function"?diagramWorldObjects():lab.devices),changed=gridBoard!==b||!gridGeo||['width','height','zoom'].some(k=>gridGeo[k]!==next[k])||gridGeo.x.min!==next.x.min||gridGeo.y.min!==next.y.min||gridGeo.x.scale!==next.x.scale||gridGeo.y.scale!==next.y.scale;
  if(!changed)return;
  gridGeo=next;gridBoard=b;stage.style.width=next.width+'px';stage.style.height=next.height+'px';b.style.width=next.width+'px';b.style.height=next.height+'px';b.style.setProperty('--node-scale',next.nodeScale);
  // The visible floor is the same element that accepts drops; grid spacing follows zoom.
@@ -94,7 +94,7 @@ function sizeCamera(anchor,draw=true){let v=$('#proCanvas'),stage=$('#proStage')
 }
 function centerCamera(){let v=$('#proCanvas');if(!v)return;v.scrollLeft=(v.scrollWidth-v.clientWidth)/2;v.scrollTop=(v.scrollHeight-v.clientHeight)/2;}
 function zoomCamera(z,anchor){pro.zoom=Math.round(Math.min(3,Math.max(.35,z))*100)/100;sizeCamera(anchor);}
-function fitCamera(){let g=cameraDimensions();if(!g)return;zoomCamera(NetLabGrid.fitZoom(g.width,g.height,lab.devices));centerCamera();}
+function fitCamera(){let g=cameraDimensions();if(!g)return;zoomCamera(NetLabGrid.fitZoom(g.width,g.height,typeof diagramWorldObjects==="function"?diagramWorldObjects():lab.devices));centerCamera();}
 const canvasWorkspaceBase=renderCanvas;
 renderCanvas=function(){if(!$('#proBoard'))return;sizeCamera(undefined,false);canvasWorkspaceBase();reprojectMarkers();};
 function bindCamera(){let v=$('#proCanvas');if(!v)return;panPointers.clear();panOrigin=null;pinchOrigin=null;
